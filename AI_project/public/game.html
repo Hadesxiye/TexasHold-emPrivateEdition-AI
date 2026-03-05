@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Project </title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            background-color: #1a1a1a;
+            color: #00ff00;
+            margin: 0;
+            padding: 20px;
+        }
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            background-color: #0d0d0d;
+            padding: 15px;
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header-info {
+            display: flex;
+            gap: 20px;
+        }
+        .logout-btn {
+            background-color: #ff0000;
+            color: #ffffff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+        }
+        .logout-btn:hover {
+            background-color: #cc0000;
+        }
+        .log-panel-container {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+            align-items: flex-start;
+        }
+        
+        .log-panel {
+            flex: 1;
+            background-color: #0d0d0d;
+            padding: 15px;
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            height: 100px;
+            overflow-y: auto;
+            font-size: 14px;
+        }
+        .log-panel::-webkit-scrollbar {
+            width: 8px;
+        }
+        .log-panel::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+        .log-panel::-webkit-scrollbar-thumb {
+            background: #00ff00;
+            border-radius: 4px;
+        }
+        .seat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+            min-height: 300px;
+            position: relative;
+            z-index: 1;
+        }
+        .seat {
+            background-color: #0d0d0d;
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            min-height: 80px;
+        }
+        .seat.dealer::before {
+            content: 'D';
+            position: absolute;
+            top: -12px;
+            left: -12px;
+            background-color: #ff0000;
+            color: #ffffff;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 12px;
+            z-index: 10;
+            border: 2px solid #1a1a1a;
+        }
+        .seat.current-turn {
+            border-color: #ff0000;
+            box-shadow: 0 0 15px #ff0000;
+        }
+        .seat.empty {
+            background-color: #1a1a1a;
+            border-color: #333333;
+        }
+        .seat.folded {
+            opacity: 0.5;
+        }
+        .seat.allin {
+            border-color: #ff00ff;
+        }
+        .seat-number {
+            font-weight: bold;
+            font-size: 12px;
+        }
+        .seat-username {
+            font-weight: bold;
+            margin: 5px 0;
+        }
+        .seat-chips {
+            font-size: 14px;
+        }
+        .seat-status {
+            font-size: 12px;
+            color: #cccccc;
+        }
+        .seat-ready {
+            font-size: 12px;
+            color: #00ff00;
+            margin: 5px 0;
+        }
+        .ready-btn {
+            background-color: #00ff00;
+            color: #0d0d0d;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+        .ready-btn:hover {
+            background-color: #00cc00;
+        }
+        .settlement-cards {
+            display: flex;
+            gap: 5px;
+            margin-top: 5px;
+            justify-content: center;
+        }
+        .settlement-cards .card {
+            width: 30px;
+            height: 42px;
+            font-size: 10px;
+            padding: 2px;
+        }
+        .cards-container {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+            margin-bottom: 20px;
+            clear: both;
+        }
+        
+        .community-cards {
+            flex: 1;
+            background-color: #0d0d0d;
+            padding: 15px;
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .community-cards .cards {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .card {
+            width: 60px;
+            height: 84px;
+            background-color: #ffffff;
+            border: 1px solid #000000;
+            border-radius: 5px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 5px;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        .card-text {
+            display: inline-block;
+            padding: 5px 10px;
+            font-size: 14px;
+            color: #00ff00;
+        }
+        .card-text.highlight {
+            animation: card-highlight 2s ease-out;
+            text-shadow: 0 0 10px #ffff00, 0 0 20px #ffff00;
+        }
+        .card.highlight {
+            animation: card-highlight 2s ease-out;
+            box-shadow: 0 0 20px #ffff00, 0 0 40px #ffff00;
+        }
+        @keyframes card-highlight {
+            0% { box-shadow: 0 0 30px #ffff00, 0 0 60px #ffff00; }
+            100% { box-shadow: 0 0 10px #ffff00, 0 0 20px #ffff00; }
+        }
+        .card .rank {
+            align-self: flex-start;
+        }
+        .card .suit {
+            align-self: flex-end;
+        }
+        .card.hearts, .card.diamonds {
+            color: #ff0000;
+        }
+        .card.clubs, .card.spades {
+            color: #000000;
+        }
+        .player-hand {
+            flex: 1;
+            background-color: #0d0d0d;
+            padding: 15px;
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .player-hand .cards {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .action-panel {
+            background-color: #0d0d0d;
+            padding: 15px;
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+        .action-panel.blink {
+            animation: blink-animation 1s steps(2, start) infinite;
+        }
+        @keyframes blink-animation {
+            to {
+                border-color: #ff0000;
+                box-shadow: 0 0 20px #ff0000;
+            }
+        }
+        .action-panel .actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        .action-btn {
+            background-color: #00ff00;
+            color: #0d0d0d;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .action-btn:hover {
+            background-color: #00cc00;
+        }
+        .action-btn:disabled {
+            background-color: #333333;
+            color: #666666;
+            cursor: not-allowed;
+        }
+        .raise-amount {
+            margin: 10px 0;
+        }
+        .raise-amount input {
+            width: 100px;
+            padding: 5px;
+            background-color: #1a1a1a;
+            color: #00ff00;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+        }
+        .sit-down-panel {
+            flex: 1;
+            background-color: #0d0d0d;
+            padding: 15px;
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            text-align: center;
+            height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        
+        .sit-down-panel .panel-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .sit-down-panel .panel-row:first-child {
+            margin-bottom: 10px;
+        }
+        .sit-down-panel select {
+            padding: 5px;
+            background-color: #1a1a1a;
+            color: #00ff00;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            margin-right: 10px;
+        }
+        .sit-down-panel input {
+            width: 100px;
+            padding: 5px;
+            background-color: #1a1a1a;
+            color: #00ff00;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header Component -->
+        <div class="header">
+            <div class="header-info">
+                <div id="username">用户名：加载中...</div>
+                <div id="phase">阶段：等待中</div>
+                <div id="pot">奖池：0</div>
+                <div id="online-count">在线：0</div>
+            </div>
+            <button class="logout-btn" id="logout-btn">退出</button>
+        </div>
+
+        <!-- Log and Panel Container -->
+        <div class="log-panel-container">
+            <!-- Log Panel Component -->
+            <div class="log-panel" id="log-panel">
+                <div>欢迎来到AI-Project！</div>
+            </div>
+
+            <!-- Sit Down Panel -->
+            <div class="sit-down-panel" id="sit-down-panel">
+                <div class="panel-row">
+                    <label>总筹码：<span id="total-chips">0</span></label>
+                    <label>剩余筹码：<span id="remaining-chips">0</span></label>
+                </div>
+                <div class="panel-row">
+                    <label>选择座位：</label>
+                    <select id="seat-select">
+                        <!-- 座位选项将通过JavaScript动态生成 -->
+                    </select>
+                    <label>投入筹码：</label>
+                    <input type="number" id="chips-input" min="10" max="1000" value="100">
+                    <button class="action-btn" id="sit-down-btn">入座</button>
+                    <button class="action-btn" id="leave-seat-btn" style="display: none;">退座</button>
+                </div>
+            </div>
+            
+            <!-- Switch Seat Panel -->
+            <div class="sit-down-panel" id="switch-seat-panel" style="display: none;">
+                <div class="panel-row">
+                    <label>切换到座位：</label>
+                    <select id="switch-seat-select">
+                        <!-- 座位选项将通过JavaScript动态生成 -->
+                    </select>
+                </div>
+                <div class="panel-row">
+                    <button class="action-btn" id="switch-seat-btn">切换座位</button>
+                    <button class="action-btn" id="stand-up-btn">站起</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Seat Grid Component -->
+        <div class="seat-grid" id="seat-grid">
+            <!-- 12个座位将通过JavaScript动态生成 -->
+        </div>
+
+        <!-- Cards Container -->
+        <div class="cards-container">
+            <!-- Community Cards Component -->
+            <div class="community-cards">
+                <div>公牌</div>
+                <div class="cards" id="community-cards">
+                    <!-- 公牌将通过JavaScript动态生成 -->
+                </div>
+            </div>
+
+            <!-- Player Hand Component -->
+            <div class="player-hand">
+                <div>你的手牌</div>
+                <div class="cards" id="player-hand">
+                    <!-- 手牌将通过JavaScript动态生成 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Panel Component -->
+        <div class="action-panel" id="action-panel">
+            <div id="countdown-timer" style="position: absolute; top: 10px; right: 10px; color: #00ff00; font-size: 18px; font-weight: bold; display: none;">60</div>
+            <button id="card-display-toggle" style="position: absolute; top: 10px; right: 60px; background: #333; color: #00ff00; border: 1px solid #00ff00; padding: 5px 10px; cursor: pointer; font-size: 12px;">文字版</button>
+            <div id="action-info" style="margin-bottom: 10px; color: #00ff00; font-size: 14px;"></div>
+            <div id="action-message">等待行动</div>
+            <div class="actions">
+                <button class="action-btn" id="fold-btn" disabled>弃牌</button>
+                <button class="action-btn" id="check-btn" disabled style="display: none;">过牌</button>
+                <button class="action-btn" id="call-btn" disabled>跟注</button>
+                <button class="action-btn" id="bet-btn" disabled style="display: none;">下注</button>
+                <div class="raise-amount">
+                    <input type="number" id="raise-input" min="10" max="1000" value="20">
+                </div>
+                <button class="action-btn" id="raise-btn" disabled>加注</button>
+                <button class="action-btn" id="allin-btn" disabled>全压</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 获取用户信息
+        const user = JSON.parse(localStorage.getItem('user'));
+        if (!user) {
+            window.location.href = '/login.html';
+        }
+
+        // WebSocket连接
+        const wsUrl = `ws://${window.location.host}`;
+        const socket = new WebSocket(wsUrl);
+
+        let gameState = null;
+        let tableSeats = [];
+        let onlineUsers = [];
+        let mySeat = null;
+        let myHoleCards = null; // 存储当前玩家的手牌
+        let previousGamePhase = 'waiting'; // 跟踪之前的游戏阶段
+
+        // 卡牌显示切换按钮事件
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggleBtn = document.getElementById('card-display-toggle');
+            if (toggleBtn) {
+                toggleBtn.addEventListener('click', () => {
+                    useGraphicCards = !useGraphicCards;
+                    toggleBtn.textContent = useGraphicCards ? '文字版' : '图形版';
+                    updateCommunityCards();
+                    updatePlayerHand();
+                });
+            }
+        });
+
+        // Socket事件处理
+        socket.onopen = () => {
+            console.log('WebSocket connected');
+            // 发送登录成功事件
+            socket.send(JSON.stringify({
+                event: 'login',
+                data: { user }
+            }));
+            console.log('Login event sent:', user);
+            // 更新总筹码显示
+            updateTotalChips();
+        };
+
+        socket.onerror = (error) => {
+            console.error('WebSocket error:', error);
+        };
+
+        socket.onmessage = (event) => {
+            const message = JSON.parse(event.data);
+            handleSocketMessage(message);
+        };
+
+        socket.onclose = () => {
+            console.log('WebSocket disconnected');
+            alert('连接已断开，请重新登录');
+            window.location.href = '/login.html';
+        };
+
+        // 处理Socket消息
+        function handleSocketMessage(message) {
+            switch (message.event) {
+                case 'online_users_update':
+                    onlineUsers = message.onlineUsers;
+                    updateOnlineCount();
+                    break;
+                case 'logout_success':
+                    // 服务器确认logout成功，可以跳转
+                    window.location.href = '/login.html';
+                    break;
+                case 'table_seat_update':
+                    console.log('Received table_seat_update:', message.seats);
+                    tableSeats = message.seats;
+                    updateSeatGrid();
+                    updateSitDownPanel();
+                    break;
+                case 'game_state_update':
+                    // 检查游戏是否刚开始
+                    if (previousGamePhase === 'waiting' && message.gameState.gamePhase === 'preflop') {
+                        alert('游戏开始！请查看您的手牌并准备行动。');
+                    }
+                    previousGamePhase = message.gameState.gamePhase;
+                    
+                    gameState = message.gameState;
+                    updateHeader();
+                    updateCommunityCards();
+                    updatePlayerHand();
+                    
+                    // 检查是否轮到当前玩家操作
+                    if (gameState.currentPlayerIndex !== null && gameState.playersInHand) {
+                        const currentPlayer = gameState.playersInHand[gameState.currentPlayerIndex];
+                        if (!currentPlayer || currentPlayer.userId !== user.id) {
+                            // 不是当前玩家操作，停止倒计时和闪烁
+                            stopCountdown();
+                            disableActions();
+                        }
+                    }
+                    break;
+                case 'action_update':
+                    const actionText = getActionText(message.action);
+                    addLog(`${message.seatNumber}座-${message.username} ${actionText}：${message.amount || 0}`);
+                    break;
+                case 'your_turn':
+                    enableActions(message.data);
+                    // 保存手牌信息
+                    if (message.data.holeCards) {
+                        myHoleCards = message.data.holeCards;
+                        updatePlayerHand();
+                    }
+                    break;
+                case 'hole_cards':
+                    // 保存手牌信息
+                    if (message.data.holeCards) {
+                        myHoleCards = message.data.holeCards;
+                        updatePlayerHand();
+                    }
+                    break;
+                case 'game_log':
+                    addLog(message.log);
+                    break;
+                case 'game_settlement':
+                    handleGameSettlement(message.settlementInfo);
+                    break;
+                case 'sit_down_failure':
+                    alert('入座失败：' + message.message);
+                    break;
+                case 'leave_seat_failure':
+                    alert('退座失败：' + message.message);
+                    break;
+                case 'action_failure':
+                    alert('操作失败：' + message.message);
+                    break;
+                case 'request_leave_seat_success':
+                    console.log('请求离开座位成功:', message.message);
+                    break;
+                case 'request_leave_seat_failure':
+                    alert('请求离开座位失败：' + message.message);
+                    break;
+                case 'force_logout':
+                    alert(message.message);
+                    window.location.href = '/login.html';
+                    break;
+                case 'user_chips_update':
+                    // 更新用户筹码
+                    user.chips = message.data.chips;
+                    localStorage.setItem('user', JSON.stringify(user));
+                    updateTotalChips();
+                    break;
+                case 'countdown_update':
+                    // 更新倒计时显示
+                    updateCountdown(message.seatNumber, message.countdown);
+                    break;
+            }
+        }
+        
+        // 获取牌型名称
+        function getHandTypeName(handType) {
+            const handTypes = [
+                '', '高牌', '一对', '两对', '三条', '顺子', '同花', 
+                '葫芦', '四条', '同花顺', '皇家同花顺'
+            ];
+            return handTypes[handType] || '未知牌型';
+        }
+
+        // 处理游戏结算信息
+        function handleGameSettlement(settlementInfo) {
+            // 添加结算日志
+            addLog(`=== 游戏结算 ===`);
+            addLog(`总奖池：${settlementInfo.totalPot}`);
+            
+            // 创建获胜者映射
+            const winnerMap = new Map();
+            if (settlementInfo.pots) {
+                for (const pot of settlementInfo.pots) {
+                    for (const winner of pot.winners) {
+                        if (!winnerMap.has(winner.seatNumber)) {
+                            winnerMap.set(winner.seatNumber, 0);
+                        }
+                        winnerMap.set(winner.seatNumber, winnerMap.get(winner.seatNumber) + winner.wonAmount);
+                    }
+                }
+            }
+            
+            // 检查是否只有一名未弃牌玩家
+            const activePlayers = settlementInfo.allPlayers.filter(p => !p.folded);
+            const isOnlyOneActive = activePlayers.length === 1;
+            
+            // 显示所有玩家的信息
+            for (const player of settlementInfo.allPlayers) {
+                // 计算筹码变化
+                const wonAmount = winnerMap.get(player.seatNumber) || 0;
+                const chipsChange = wonAmount - player.chipsInPlay;
+                const changeText = chipsChange >= 0 ? `+${chipsChange}` : `${chipsChange}`;
+                
+                // 根据isWinner判断胜负
+                let result;
+                if (player.isWinner) {
+                    result = '胜';
+                } else if (player.folded) {
+                    result = '弃牌';
+                } else {
+                    result = '负';
+                }
+                
+                if (isOnlyOneActive && player.isWinner) {
+                    // 只有一名未弃牌玩家，不显示手牌
+                    addLog(`${player.username} ${result} 其他玩家已弃牌，自动获胜！ ${changeText}`);
+                } else if (player.folded) {
+                    // 弃牌玩家不显示手牌
+                    addLog(`${player.username} ${result} ${changeText}`);
+                } else {
+                    // 正常摊牌，显示手牌和牌型
+                    const handTypeName = player.handRank ? getHandTypeName(player.handRank.rank) : '未知牌型';
+                    const handCards = player.handRank && player.handRank.hand ? 
+                        player.handRank.hand.map(card => `${card.rank}${getSuitSymbol(card.suit)}`).join(' ') : '';
+                    const holeCards = player.holeCards ? 
+                        player.holeCards.map(card => `${card.rank}${getSuitSymbol(card.suit)}`).join(', ') : '';
+                    
+                    addLog(`${player.username} ${result} 手牌：[${holeCards}] 获胜组合：[${handCards}] 牌型：${handTypeName} ${changeText}`);
+                }
+            }
+            
+            addLog(`=== 结算结束 ===`);
+            
+            // 更新座位信息，显示参与结算的玩家的手牌
+            updateSeatGridWithSettlement(settlementInfo);
+            
+            // 显示游戏结束弹框
+            showGameEndDialog(settlementInfo, winnerMap);
+        }
+        
+        // 显示游戏结束弹框
+        function showGameEndDialog(settlementInfo, winnerMap) {
+            // 检查当前用户是否在游戏中
+            const myPlayer = settlementInfo.allPlayers.find(p => p.userId === user.id);
+            if (!myPlayer) return;
+            
+            // 计算筹码变化
+            const wonAmount = winnerMap.get(myPlayer.seatNumber) || 0;
+            const chipsChange = wonAmount - myPlayer.chipsInPlay;
+            
+            // 判断结果：根据isWinner字段判断
+            let result;
+            if (myPlayer.isWinner) {
+                result = '胜利！';
+            } else if (myPlayer.folded) {
+                result = '失败（弃牌）';
+            } else {
+                result = '失败';
+            }
+            const changeText = chipsChange >= 0 ? `+${chipsChange}` : `${chipsChange}`;
+            
+            // 使用服务端传来的最新筹码
+            const currentChips = myPlayer.currentChips || 0;
+            const totalChips = user.chips || 0;
+            
+            // 获取公牌
+            const communityCards = settlementInfo.communityCards || [];
+            const communityCardsDisplay = communityCards.map(card => 
+                `${card.rank}${getSuitSymbol(card.suit)}`
+            ).join(' ');
+            
+            // 检查是否只有一名未弃牌玩家（其他玩家都弃牌的情况）
+            const activePlayers = settlementInfo.allPlayers.filter(p => !p.folded);
+            const isOnlyOneActive = activePlayers.length === 1;
+            
+            // 高亮牌型关键牌的函数
+            function highlightHandCards(handRank, holeCards, communityCards) {
+                if (!handRank || !handRank.hand) return { handCards: '', holeCards: '' };
+                
+                // 获取所有牌
+                const allCards = [...(holeCards || []), ...(communityCards || [])];
+                const winningCards = handRank.hand;
+                
+                // 创建高亮的牌显示
+                const handCardsDisplay = winningCards.map(card => {
+                    return `<span style="color: #ffff00; font-weight: bold;">${card.rank}${getSuitSymbol(card.suit)}</span>`;
+                }).join(' ');
+                
+                // 高亮手牌中的获胜牌
+                const holeCardsDisplay = (holeCards || []).map(card => {
+                    const isWinning = winningCards.some(w => w.rank === card.rank && w.suit === card.suit);
+                    if (isWinning) {
+                        return `<span style="color: #ffff00; font-weight: bold;">${card.rank}${getSuitSymbol(card.suit)}</span>`;
+                    }
+                    return `${card.rank}${getSuitSymbol(card.suit)}`;
+                }).join(' ');
+                
+                return { handCardsDisplay, holeCardsDisplay };
+            }
+            
+            // 获取未弃牌玩家的牌型信息
+            let activePlayersDisplay = '';
+            if (isOnlyOneActive) {
+                // 只有一名未弃牌玩家，不显示手牌，只显示获胜信息
+                const winner = activePlayers[0];
+                const winnerMark = ' 🏆';
+                activePlayersDisplay = `<div style="margin: 5px 0; color: #00ff00;"><strong>${winner.username}</strong>${winnerMark}: 其他玩家已弃牌，自动获胜！</div>`;
+            } else {
+                // 多名玩家进入摊牌，显示牌型信息
+                activePlayersDisplay = settlementInfo.allPlayers
+                    .filter(p => !p.folded && p.handRank)
+                    .map(p => {
+                        const isMe = p.userId === user.id;
+                        const isWinner = p.isWinner;
+                        const handTypeName = getHandTypeName(p.handRank.rank);
+                        const username = isMe ? `<strong>${p.username}</strong>` : p.username;
+                        const winnerMark = isWinner ? ' 🏆' : '';
+                        
+                        // 高亮牌型关键牌
+                        const { handCardsDisplay, holeCardsDisplay } = highlightHandCards(p.handRank, p.holeCards, communityCards);
+                        
+                        return `<div style="margin: 5px 0; color: ${isWinner ? '#00ff00' : '#ffffff'};">${username}${winnerMark}: ${handTypeName} [${handCardsDisplay}] (${holeCardsDisplay})</div>`;
+                    }).join('');
+            }
+            
+            // 创建弹框内容
+            let dialogContent = `
+                <div style="text-align: center; padding: 20px; max-width: 400px;">
+                    <h2 style="color: ${myPlayer.isWinner ? '#00ff00' : '#ff0000'};">${result}</h2>
+                    <p>筹码变化：${changeText}</p>
+                    <p>牌桌筹码：${currentChips}</p>
+                    <p>总筹码：${totalChips}</p>
+                    <hr style="border-color: #333;">
+                    <div style="margin: 10px 0;">
+                        <strong>公牌：</strong><span style="color: #00ff00;">${communityCardsDisplay || '无'}</span>
+                    </div>
+                    <div style="margin: 10px 0; text-align: left;">
+                        <strong>玩家牌型：</strong>
+                        ${activePlayersDisplay}
+                    </div>
+            `;
+            
+            // 判断是否有足够筹码继续
+            const bigBlindAmount = 20; // 假设大盲为20
+            const canContinue = currentChips >= bigBlindAmount;
+            
+            if (canContinue) {
+                dialogContent += `
+                    <div style="margin-top: 20px;">
+                        <button id="continue-btn" style="margin: 5px; padding: 10px 20px; background: #00ff00; border: none; cursor: pointer;">继续游戏</button>
+                        <button id="stand-up-dialog-btn" style="margin: 5px; padding: 10px 20px; background: #ff0000; border: none; cursor: pointer;">站起</button>
+                    </div>
+                `;
+            } else {
+                dialogContent += `
+                    <div style="margin-top: 20px;">
+                        <p style="color: #ff0000;">筹码不足，请带入筹码继续游戏</p>
+                        <label>带入筹码：</label>
+                        <input type="number" id="add-chips-input" min="${bigBlindAmount}" max="${totalChips}" value="${bigBlindAmount}">
+                        <button id="add-chips-btn" style="margin: 5px; padding: 10px 20px; background: #00ff00; border: none; cursor: pointer;">带入筹码</button>
+                        <button id="stand-up-dialog-btn" style="margin: 5px; padding: 10px 20px; background: #ff0000; border: none; cursor: pointer;">站起</button>
+                    </div>
+                `;
+            }
+            
+            dialogContent += `</div>`;
+            
+            // 创建弹框
+            const dialog = document.createElement('div');
+            dialog.id = 'game-end-dialog';
+            dialog.style.cssText = 'position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #1a1a1a; border: 2px solid #00ff00; border-radius: 10px; z-index: 1000; min-width: 300px;';
+            dialog.innerHTML = dialogContent;
+            document.body.appendChild(dialog);
+            
+            // 添加事件监听器
+            const continueBtn = document.getElementById('continue-btn');
+            if (continueBtn) {
+                continueBtn.addEventListener('click', () => {
+                    // 自动准备
+                    socket.send(JSON.stringify({
+                        event: 'player_ready',
+                        data: { userId: user.id, seatNumber: myPlayer.seatNumber }
+                    }));
+                    document.body.removeChild(dialog);
+                });
+            }
+            
+            const addChipsBtn = document.getElementById('add-chips-btn');
+            if (addChipsBtn) {
+                addChipsBtn.addEventListener('click', () => {
+                    const addChipsInput = document.getElementById('add-chips-input');
+                    const addChips = parseInt(addChipsInput.value);
+                    if (addChips > 0 && addChips <= totalChips) {
+                        // 先站起，再重新入座
+                        socket.send(JSON.stringify({
+                            event: 'leave_seat',
+                            data: { userId: user.id }
+                        }));
+                        setTimeout(() => {
+                            socket.send(JSON.stringify({
+                                event: 'sit_down',
+                                data: { seatNumber: myPlayer.seatNumber, chips: addChips, userId: user.id }
+                            }));
+                            setTimeout(() => {
+                                // 自动准备
+                                socket.send(JSON.stringify({
+                                    event: 'player_ready',
+                                    data: { userId: user.id, seatNumber: myPlayer.seatNumber }
+                                }));
+                            }, 500);
+                        }, 500);
+                        document.body.removeChild(dialog);
+                    } else {
+                        alert('筹码数量无效');
+                    }
+                });
+            }
+            
+            const standUpDialogBtn = document.getElementById('stand-up-dialog-btn');
+            if (standUpDialogBtn) {
+                standUpDialogBtn.addEventListener('click', () => {
+                    socket.send(JSON.stringify({
+                        event: 'leave_seat',
+                        data: { userId: user.id }
+                    }));
+                    document.body.removeChild(dialog);
+                });
+            }
+        }
+
+        // 更新座位网格并显示结算手牌
+        function updateSeatGridWithSettlement(settlementInfo) {
+            const seatGrid = document.getElementById('seat-grid');
+            seatGrid.innerHTML = '';
+
+            for (let i = 1; i <= 12; i++) {
+                const seat = tableSeats.find(s => s.seat_number === i) || {
+                    seat_number: i,
+                    user_id: null,
+                    current_chips: 0,
+                    status: 'empty',
+                    ready: 0
+                };
+
+                const seatElement = document.createElement('div');
+                seatElement.className = `seat ${seat.status}`;
+                seatElement.setAttribute('data-seat-number', seat.seat_number);
+                if (seat.user_id === user.id) {
+                    mySeat = seat;
+                }
+                // 在座位有玩家时显示庄家标识
+                if (gameState && seat.user_id && gameState.dealerSeat === seat.seat_number) {
+                    seatElement.classList.add('dealer');
+                }
+
+                // 获取玩家用户名
+                let username = '空';
+                if (seat.user_id) {
+                    // 优先使用座位信息中的用户名，如果没有则从在线用户列表中查找
+                    username = seat.username || (onlineUsers.find(u => u.id === seat.user_id)?.username) || '玩家';
+                }
+                
+                // 准备按钮或游戏中状态
+                let readyButton = '';
+                if (seat.user_id && seat.status === 'occupied') {
+                    // 检查玩家是否参与当前游戏
+                    const isInGame = gameState && gameState.playersInHand && 
+                        gameState.playersInHand.some(p => p.userId === seat.user_id);
+                    
+                    if (gameState && gameState.gamePhase !== 'waiting' && isInGame) {
+                        // 游戏进行中，显示游戏中状态
+                        readyButton = `<div class="seat-ready">状态：游戏中</div>`;
+                    } else if (gameState && gameState.gamePhase === 'waiting' && seat.user_id === user.id) {
+                        // 游戏未开始，当前用户显示准备按钮
+                        readyButton = `<button class="ready-btn" onclick="toggleReady(${seat.seat_number})">${seat.ready ? '取消准备' : '准备'}</button>`;
+                    }
+                }
+                
+                // 显示参与结算的玩家的手牌
+                let settlementCardsDisplay = '';
+                const settlementPlayer = settlementInfo.allPlayers.find(p => p.seatNumber === seat.seat_number);
+                if (settlementPlayer && settlementPlayer.holeCards) {
+                    if (useGraphicCards) {
+                        // 图形版：显示小尺寸卡牌
+                        settlementCardsDisplay = '<div class="settlement-cards">';
+                        settlementPlayer.holeCards.forEach(card => {
+                            const cardElement = createCardElement(card);
+                            cardElement.style.width = '30px';
+                            cardElement.style.height = '42px';
+                            cardElement.style.fontSize = '10px';
+                            cardElement.style.padding = '2px';
+                            settlementCardsDisplay += cardElement.outerHTML;
+                        });
+                        settlementCardsDisplay += '</div>';
+                    } else {
+                        // 文字版：只显示文字
+                        settlementCardsDisplay = '<div class="settlement-cards" style="display: flex; gap: 5px;">';
+                        settlementPlayer.holeCards.forEach(card => {
+                            const cardElement = createCardElement(card);
+                            settlementCardsDisplay += cardElement.outerHTML;
+                        });
+                        settlementCardsDisplay += '</div>';
+                    }
+                }
+                
+                // 座位状态显示
+                let seatStatusText = seat.status;
+                if (seat.status === 'occupied' && gameState && gameState.gamePhase === 'waiting') {
+                    // 游戏未开始时，显示准备状态
+                    seatStatusText = seat.ready ? '已准备' : '未准备';
+                }
+                
+                seatElement.innerHTML = `
+                    <div class="seat-number">座位 ${seat.seat_number}</div>
+                    <div class="seat-username" style="color: #ffffff;">${username}</div>
+                    <div class="seat-chips">筹码：${seat.current_chips}</div>
+                    <div class="seat-status" style="color: ${seatStatusText === '已准备' ? '#00ff00' : (seatStatusText === '未准备' ? '#ff0000' : '#00ff00')};">状态：${seatStatusText}</div>
+                    ${readyButton}
+                    ${settlementCardsDisplay}
+                `;
+
+                seatGrid.appendChild(seatElement);
+            }
+        }
+
+        // 更新头部信息
+        function updateHeader() {
+            document.getElementById('username').textContent = `用户名：${user.username}`;
+            if (gameState) {
+                document.getElementById('phase').textContent = `阶段：${gameState.gamePhase}`;
+                document.getElementById('pot').textContent = `奖池：${gameState.pot}`;
+            }
+        }
+
+        // 更新在线人数
+        function updateOnlineCount() {
+            const onlineCountDiv = document.getElementById('online-count');
+            const playerNamesFormatted = onlineUsers.map(u => `[${u.username}]`).join(' ');
+            onlineCountDiv.innerHTML = `在线：${onlineUsers.length} <span style="color: #ffffff; margin-left: 10px;">${playerNamesFormatted}</span>`;
+        }
+        
+        // 获取在线玩家名字列表
+        function getOnlinePlayerNames() {
+            return onlineUsers.map(u => u.username).join(', ');
+        }
+
+        // 添加日志
+        function addLog(message) {
+            const logPanel = document.getElementById('log-panel');
+            const logEntry = document.createElement('div');
+            
+            // 判断是否是玩家相关的信息
+            const isPlayerMessage = message.includes('座-') || message.includes('玩家') || 
+                                    message.includes('准备') || message.includes('入座') || 
+                                    message.includes('离开') || message.includes('弃牌') ||
+                                    message.includes('跟注') || message.includes('加注') ||
+                                    message.includes('过牌') || message.includes('全压') ||
+                                    message.includes('小盲') || message.includes('大盲') ||
+                                    message.includes('胜') || message.includes('负');
+            
+            const timestamp = new Date().toLocaleTimeString();
+            
+            if (isPlayerMessage) {
+                // 玩家相关信息：时间绿色，内容白色
+                logEntry.innerHTML = `<span style="color: #00ff00;">[${timestamp}]</span> <span style="color: #ffffff;">${message}</span>`;
+            } else {
+                // 系统信息：全部绿色
+                logEntry.textContent = `[${timestamp}] ${message}`;
+            }
+            
+            logPanel.appendChild(logEntry);
+            logPanel.scrollTop = logPanel.scrollHeight;
+
+            // 限制日志数量
+            const logs = logPanel.children;
+            if (logs.length > 200) {
+                logPanel.removeChild(logs[0]);
+            }
+        }
+
+        // 更新座位网格
+        function updateSeatGrid() {
+            const seatGrid = document.getElementById('seat-grid');
+            seatGrid.innerHTML = '';
+
+            for (let i = 1; i <= 12; i++) {
+                const seat = tableSeats.find(s => s.seat_number === i) || {
+                    seat_number: i,
+                    user_id: null,
+                    current_chips: 0,
+                    status: 'empty',
+                    ready: 0
+                };
+
+                const seatElement = document.createElement('div');
+                seatElement.className = `seat ${seat.status}`;
+                seatElement.setAttribute('data-seat-number', seat.seat_number);
+                if (seat.user_id === user.id) {
+                    mySeat = seat;
+                }
+                // 在座位有玩家时显示庄家标识
+                if (gameState && seat.user_id && gameState.dealerSeat === seat.seat_number) {
+                    seatElement.classList.add('dealer');
+                }
+                if (gameState && gameState.currentPlayerIndex !== null) {
+                    const currentPlayer = gameState.playersInHand[gameState.currentPlayerIndex];
+                    if (currentPlayer && currentPlayer.seatNumber === seat.seat_number) {
+                        seatElement.classList.add('current-turn');
+                    }
+                }
+
+                // 获取玩家用户名
+                let username = '空';
+                if (seat.user_id) {
+                    // 优先使用座位信息中的用户名，如果没有则从在线用户列表中查找
+                    username = seat.username || (onlineUsers.find(u => u.id === seat.user_id)?.username) || '玩家';
+                }
+                
+                // 准备按钮或游戏中状态
+                let readyButton = '';
+                if (seat.user_id && seat.status === 'occupied') {
+                    // 检查玩家是否参与当前游戏
+                    const isInGame = gameState && gameState.playersInHand && 
+                        gameState.playersInHand.some(p => p.userId === seat.user_id);
+                    
+                    if (gameState && gameState.gamePhase !== 'waiting' && isInGame) {
+                        // 游戏进行中，显示游戏中状态
+                        readyButton = `<div class="seat-ready">状态：游戏中</div>`;
+                    } else if (gameState && gameState.gamePhase === 'waiting' && seat.user_id === user.id) {
+                        // 游戏未开始，当前用户显示准备按钮
+                        readyButton = `<button class="ready-btn" onclick="toggleReady(${seat.seat_number})">${seat.ready ? '取消准备' : '准备'}</button>`;
+                    }
+                }
+                
+                // 获取当前玩家的已下注金额
+                let betAmount = 0;
+                let totalBetAmount = 0;
+                let playerStatus = '';
+                if (gameState && gameState.playersInHand) {
+                    const playerInHand = gameState.playersInHand.find(p => p.seatNumber === seat.seat_number);
+                    if (playerInHand) {
+                        betAmount = playerInHand.currentBet;
+                        totalBetAmount = playerInHand.chipsInPlay || 0;
+                        
+                        // 显示玩家游戏行为
+                        if (playerInHand.folded) {
+                            playerStatus = '已弃牌';
+                            seatElement.classList.add('folded');
+                        } else if (playerInHand.allIn) {
+                            playerStatus = '全压';
+                            seatElement.classList.add('allin');
+                        }
+                    }
+                }
+                
+                // 显示玩家状态
+                let statusDisplay = playerStatus ? `<div class="player-status" style="color: #ff00ff; font-weight: bold;">${playerStatus}</div>` : '';
+                
+                // 座位状态显示
+                let seatStatusText = seat.status;
+                if (seat.status === 'occupied' && gameState && gameState.gamePhase === 'waiting') {
+                    // 游戏未开始时，显示准备状态
+                    seatStatusText = seat.ready ? '已准备' : '未准备';
+                }
+                
+                // 计算总资产
+                let totalAssets = seat.current_chips;
+                if (seat.user_id) {
+                    const player = onlineUsers.find(u => u.id === seat.user_id);
+                    if (player) {
+                        totalAssets = player.chips + seat.current_chips;
+                    }
+                }
+                
+                seatElement.innerHTML = `
+                    <div class="seat-countdown" style="position: absolute; top: 5px; right: 5px; color: #ff0000; font-size: 16px; font-weight: bold; display: none;"></div>
+                    <div class="seat-number">座位 ${seat.seat_number}</div>
+                    <div class="seat-username" style="color: #ffffff;">${username} <span style="color: #00ff00; font-size: 12px;">总资产: ${totalAssets}</span></div>
+                    <div class="seat-chips">筹码：${seat.current_chips} | 本轮：${betAmount} | 累计：${totalBetAmount}</div>
+                    <div class="seat-status" style="color: ${seatStatusText === '已准备' ? '#00ff00' : (seatStatusText === '未准备' ? '#ff0000' : '#00ff00')};">状态：${seatStatusText}</div>
+                    ${statusDisplay}
+                    ${readyButton}
+                `;
+
+                seatGrid.appendChild(seatElement);
+            }
+        }
+
+        // 更新入座面板
+        function updateSitDownPanel() {
+            const seatSelect = document.getElementById('seat-select');
+            const switchSeatSelect = document.getElementById('switch-seat-select');
+            
+            // 清空两个下拉菜单
+            seatSelect.innerHTML = '';
+            switchSeatSelect.innerHTML = '';
+
+            for (let i = 1; i <= 12; i++) {
+                const seat = tableSeats.find(s => s.seat_number === i);
+                if (seat && seat.status === 'empty') {
+                    // 为空座位添加选项到入座面板
+                    const option1 = document.createElement('option');
+                    option1.value = i;
+                    option1.textContent = `座位 ${i}`;
+                    seatSelect.appendChild(option1);
+                    
+                    // 为空座位添加选项到切换座位面板
+                    const option2 = document.createElement('option');
+                    option2.value = i;
+                    option2.textContent = `座位 ${i}`;
+                    switchSeatSelect.appendChild(option2);
+                }
+            }
+
+            // 检查用户是否已入座
+            const userSeat = tableSeats.find(s => s.user_id === user.id);
+            if (userSeat) {
+                // 用户已入座，显示切换座位面板，隐藏入座面板
+                document.getElementById('sit-down-panel').style.display = 'none';
+                document.getElementById('switch-seat-panel').style.display = 'block';
+            } else {
+                // 用户未入座，显示入座面板，隐藏切换座位面板
+                document.getElementById('sit-down-panel').style.display = 'block';
+                document.getElementById('switch-seat-panel').style.display = 'none';
+            }
+        }
+
+        // 更新公牌
+        let previousCardsCount = 0; // 记录之前显示的牌数量
+        
+        function updateCommunityCards() {
+            const communityCardsContainer = document.getElementById('community-cards');
+            const parentContainer = communityCardsContainer.parentElement;
+            
+            // 清除现有内容
+            communityCardsContainer.innerHTML = '';
+            
+            // 查找并移除已有的游戏阶段显示元素
+            const existingPhaseDisplay = parentContainer.querySelector('.game-phase');
+            if (existingPhaseDisplay) {
+                parentContainer.removeChild(existingPhaseDisplay);
+            }
+            
+            // 添加游戏阶段显示
+            const phaseDisplay = document.createElement('div');
+            phaseDisplay.className = 'game-phase';
+            phaseDisplay.style.fontWeight = 'bold';
+            phaseDisplay.style.marginBottom = '5px';
+            
+            let phaseName = '';
+            switch (gameState && gameState.gamePhase) {
+                case 'preflop':
+                    phaseName = '翻牌前';
+                    break;
+                case 'flop':
+                    phaseName = '翻牌';
+                    break;
+                case 'turn':
+                    phaseName = '转牌';
+                    break;
+                case 'river':
+                    phaseName = '河牌';
+                    break;
+                case 'showdown':
+                    phaseName = '摊牌';
+                    break;
+                case 'settle':
+                    phaseName = '结算';
+                    break;
+                default:
+                    phaseName = '等待中';
+            }
+            phaseDisplay.textContent = `当前阶段：${phaseName}`;
+            
+            // 将阶段显示添加到父容器中，公牌的上方
+            parentContainer.insertBefore(phaseDisplay, communityCardsContainer);
+
+            if (gameState) {
+                // 根据游戏阶段显示相应数量的公牌
+                let cardsToShow = [];
+                let showBacks = [];
+                
+                switch (gameState.gamePhase) {
+                    case 'preflop':
+                        // 翻牌前显示5张牌的背面
+                        cardsToShow = [];
+                        showBacks = [1, 2, 3, 4, 5];
+                        break;
+                    case 'flop':
+                        // 翻牌阶段显示前3张牌，后2张背面
+                        cardsToShow = gameState.communityCards.slice(0, 3);
+                        showBacks = [4, 5];
+                        break;
+                    case 'turn':
+                        // 转牌阶段显示前4张牌，第5张背面
+                        cardsToShow = gameState.communityCards.slice(0, 4);
+                        showBacks = [5];
+                        break;
+                    case 'river':
+                    case 'showdown':
+                    case 'settle':
+                        // 河牌、摊牌和结算阶段显示所有5张公牌
+                        cardsToShow = gameState.communityCards.slice(0, 5);
+                        showBacks = [];
+                        break;
+                    default:
+                        cardsToShow = [];
+                        showBacks = [];
+                }
+
+                // 显示真实的牌
+                for (let i = 0; i < cardsToShow.length; i++) {
+                    const cardElement = createCardElement(cardsToShow[i]);
+                    // 如果是新显示的牌，添加高亮效果
+                    if (i >= previousCardsCount) {
+                        cardElement.classList.add('highlight');
+                    }
+                    communityCardsContainer.appendChild(cardElement);
+                }
+                
+                // 更新之前显示的牌数量
+                previousCardsCount = cardsToShow.length;
+                
+                // 显示背面的牌
+                if (useGraphicCards) {
+                    // 图形版：显示卡牌背面样式
+                    for (let i = 0; i < showBacks.length; i++) {
+                        const cardElement = document.createElement('div');
+                        cardElement.className = 'card';
+                        cardElement.innerHTML = '<div>?</div><div>?</div>';
+                        communityCardsContainer.appendChild(cardElement);
+                    }
+                } else {
+                    // 文字版：只显示问号文字
+                    const backText = showBacks.map(() => '?').join(' ');
+                    communityCardsContainer.innerHTML += `<span class="card-text">${backText}</span>`;
+                }
+            } else {
+                // 游戏未开始，重置牌数量
+                previousCardsCount = 0;
+            }
+        }
+
+        // 更新玩家手牌
+        function updatePlayerHand() {
+            const playerHandContainer = document.getElementById('player-hand');
+            playerHandContainer.innerHTML = '';
+
+            if (myHoleCards && myHoleCards.length === 2) {
+                // 显示真实的手牌
+                for (const card of myHoleCards) {
+                    playerHandContainer.appendChild(createCardElement(card));
+                }
+            } else {
+                // 显示背面
+                if (useGraphicCards) {
+                    // 图形版：显示卡牌背面样式
+                    for (let i = 0; i < 2; i++) {
+                        const cardElement = document.createElement('div');
+                        cardElement.className = 'card';
+                        cardElement.innerHTML = '<div>?</div><div>?</div>';
+                        playerHandContainer.appendChild(cardElement);
+                    }
+                } else {
+                    // 文字版：只显示问号文字
+                    playerHandContainer.innerHTML = '<span style="color: #00ff00; font-size: 16px;">? ?</span>';
+                }
+            }
+        }
+
+        // 卡牌显示模式：true为图形版，false为文字版
+        let useGraphicCards = true;
+
+        // 创建卡牌元素
+        function createCardElement(card) {
+            const cardElement = document.createElement('div');
+            
+            if (useGraphicCards) {
+                // 图形版：显示牌面和花色
+                cardElement.className = `card ${card.suit}`;
+                cardElement.innerHTML = `
+                    <div class="rank">${card.rank}</div>
+                    <div class="suit">${getSuitSymbol(card.suit)}</div>
+                `;
+            } else {
+                // 文字版：透明背景，只显示文字
+                cardElement.className = 'card-text';
+                const suitName = {
+                    'hearts': '红桃',
+                    'diamonds': '方块',
+                    'clubs': '梅花',
+                    'spades': '黑桃'
+                }[card.suit];
+                cardElement.innerHTML = `<span>${suitName}${card.rank}</span>`;
+            }
+            return cardElement;
+        }
+
+        // 切换准备状态
+        function toggleReady(seatNumber) {
+            socket.send(JSON.stringify({
+                event: 'player_ready',
+                data: { userId: user.id, seatNumber: seatNumber }
+            }));
+        }
+
+        // 获取花色符号
+        function getSuitSymbol(suit) {
+            switch (suit) {
+                case 'hearts': return '♥';
+                case 'diamonds': return '♦';
+                case 'clubs': return '♣';
+                case 'spades': return '♠';
+                default: return '?';
+            }
+        }
+        
+        // 获取操作文本
+        function getActionText(action) {
+            switch (action) {
+                case 'fold': return '弃牌';
+                case 'check': return '过牌';
+                case 'call': return '跟注';
+                case 'bet': return '下注';
+                case 'raise': return '加注';
+                case 'allin': return '全压';
+                case 'small_blind': return '小盲';
+                case 'big_blind': return '大盲';
+                default: return action;
+            }
+        }
+
+        // 启动倒计时（服务端控制）
+        function startCountdown() {
+            // 闪烁效果在updateCountdown中处理
+        }
+        
+        // 停止倒计时
+        function stopCountdown() {
+            // 隐藏倒计时
+            document.getElementById('countdown-timer').style.display = 'none';
+            
+            // 移除闪烁效果
+            document.getElementById('action-panel').classList.remove('blink');
+            
+            // 清除座位上的倒计时显示
+            const seatElements = document.querySelectorAll('.seat-countdown');
+            seatElements.forEach(el => el.style.display = 'none');
+        }
+        
+        // 更新倒计时显示
+        function updateCountdown(seatNumber, countdown) {
+            // 检查是否是当前玩家操作
+            const isMyTurn = gameState && gameState.currentPlayerIndex !== null && 
+                gameState.playersInHand && 
+                gameState.playersInHand[gameState.currentPlayerIndex] &&
+                gameState.playersInHand[gameState.currentPlayerIndex].userId === user.id;
+            
+            // 只有当前玩家才显示操作面板的倒计时和闪烁
+            const countdownElement = document.getElementById('countdown-timer');
+            if (isMyTurn && countdown > 0) {
+                countdownElement.style.display = 'block';
+                countdownElement.textContent = countdown;
+                // 添加闪烁效果
+                document.getElementById('action-panel').classList.add('blink');
+            } else {
+                countdownElement.style.display = 'none';
+                // 移除闪烁效果
+                document.getElementById('action-panel').classList.remove('blink');
+            }
+            
+            // 更新座位上的倒计时
+            const seatElement = document.querySelector(`.seat[data-seat-number="${seatNumber}"] .seat-countdown`);
+            if (seatElement) {
+                if (countdown > 0) {
+                    seatElement.style.display = 'block';
+                    seatElement.textContent = countdown;
+                } else {
+                    seatElement.style.display = 'none';
+                }
+            }
+        }
+
+        // 启用操作按钮
+        function enableActions(data) {
+            document.getElementById('action-message').textContent = '轮到你行动！';
+            
+            // 启动闪烁效果
+            startCountdown();
+            
+            // 获取当前玩家的座位信息
+            const myPlayer = gameState.playersInHand.find(p => p.userId === user.id);
+            const mySeat = tableSeats.find(s => s.user_id === user.id);
+            
+            // 更新操作提示信息
+            updateActionInfo(myPlayer, mySeat);
+            
+            // 根据德州锦标赛规则设置按钮
+            const currentMaxBet = gameState.currentMaxBet || 0;
+            const playerCurrentBet = myPlayer ? (myPlayer.currentBet || 0) : 0;
+            const callAmount = currentMaxBet - playerCurrentBet;
+            const canCheck = callAmount === 0;
+            const canBet = currentMaxBet === 0;
+            const playerChips = mySeat ? mySeat.current_chips : 0;
+            
+            // 检查玩家筹码是否足够执行各种操作
+            const canCall = !canCheck && playerChips >= callAmount;
+            const canBetAmount = playerChips >= (gameState.minRaise || 20);
+            const canRaise = !canBet && playerChips > callAmount;
+            const canAllIn = playerChips > 0;
+            
+            // 弃牌按钮始终可用
+            document.getElementById('fold-btn').disabled = false;
+            
+            // 过牌按钮：只有在可以过牌时才显示
+            if (canCheck) {
+                document.getElementById('check-btn').style.display = 'inline-block';
+                document.getElementById('check-btn').disabled = false;
+                document.getElementById('call-btn').style.display = 'none';
+            } else {
+                document.getElementById('check-btn').style.display = 'none';
+                document.getElementById('call-btn').style.display = 'inline-block';
+                document.getElementById('call-btn').disabled = !canCall;
+                document.getElementById('call-btn').textContent = canCall ? `跟注 ${callAmount}` : `跟注 ${callAmount} (筹码不足)`;
+            }
+            
+            // 下注按钮：只有在没有人下注时才显示
+            if (canBet) {
+                document.getElementById('bet-btn').style.display = 'inline-block';
+                document.getElementById('bet-btn').disabled = !canBetAmount;
+                if (!canBetAmount) {
+                    document.getElementById('bet-btn').textContent = '下注 (筹码不足)';
+                } else {
+                    document.getElementById('bet-btn').textContent = '下注';
+                }
+                document.getElementById('raise-btn').style.display = 'none';
+            } else {
+                document.getElementById('bet-btn').style.display = 'none';
+                document.getElementById('raise-btn').style.display = 'inline-block';
+                document.getElementById('raise-btn').disabled = !canRaise;
+                if (!canRaise) {
+                    document.getElementById('raise-btn').textContent = '加注 (筹码不足)';
+                } else {
+                    document.getElementById('raise-btn').textContent = '加注';
+                }
+            }
+            
+            // 全压按钮
+            document.getElementById('allin-btn').disabled = !canAllIn;
+            if (canAllIn && mySeat) {
+                document.getElementById('allin-btn').textContent = `全压 ${playerChips}`;
+            }
+            
+            // 设置最小最大加注金额
+            if (data && data.minRaise && data.maxRaise) {
+                document.getElementById('raise-input').min = data.minRaise;
+                document.getElementById('raise-input').max = data.maxRaise;
+            }
+        }
+        
+        // 更新操作提示信息
+        function updateActionInfo(myPlayer, mySeat) {
+            if (!gameState || !myPlayer) {
+                document.getElementById('action-info').textContent = '';
+                return;
+            }
+            
+            let info = [];
+            
+            // 当前阶段
+            const phaseNames = {
+                'preflop': '翻牌前',
+                'flop': '翻牌',
+                'turn': '转牌',
+                'river': '河牌',
+                'showdown': '摊牌',
+                'settle': '结算'
+            };
+            info.push(`阶段: ${phaseNames[gameState.gamePhase] || gameState.gamePhase}`);
+            
+            // 位置信息
+            if (myPlayer.isDealer) {
+                info.push('位置: 庄家(D)');
+            } else if (myPlayer.isSmallBlind) {
+                info.push('位置: 小盲(SB)');
+            } else if (myPlayer.isBigBlind) {
+                info.push('位置: 大盲(BB)');
+            }
+            
+            // 当前下注信息
+            const callAmount = gameState.currentMaxBet - myPlayer.currentBet;
+            if (callAmount > 0) {
+                info.push(`需跟注: ${callAmount}`);
+            }
+            
+            // 奖池信息
+            info.push(`奖池: ${gameState.pot}`);
+            
+            document.getElementById('action-info').innerHTML = info.join(' | ');
+        }
+
+        // 禁用操作按钮
+        function disableActions() {
+            // 停止倒计时和闪烁效果
+            stopCountdown();
+            
+            document.getElementById('action-message').textContent = '等待行动';
+            document.getElementById('action-info').textContent = '';
+            document.getElementById('fold-btn').disabled = true;
+            document.getElementById('check-btn').disabled = true;
+            document.getElementById('check-btn').style.display = 'none';
+            document.getElementById('call-btn').disabled = true;
+            document.getElementById('call-btn').style.display = 'inline-block';
+            document.getElementById('call-btn').textContent = '跟注';
+            document.getElementById('bet-btn').disabled = true;
+            document.getElementById('bet-btn').style.display = 'none';
+            document.getElementById('raise-btn').disabled = true;
+            document.getElementById('raise-btn').style.display = 'inline-block';
+            document.getElementById('allin-btn').disabled = true;
+            document.getElementById('allin-btn').textContent = '全压';
+        }
+
+        // 事件监听器
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            socket.send(JSON.stringify({ event: 'logout', data: { userId: user.id } }));
+            localStorage.removeItem('user');
+            // 等待服务器确认logout_success后再跳转
+        });
+        
+        // 筹码输入框监听器
+        document.getElementById('chips-input').addEventListener('input', () => {
+            updateRemainingChips();
+        });
+        
+        // 更新剩余筹码
+        function updateRemainingChips() {
+            const chipsInput = document.getElementById('chips-input');
+            const totalChips = user.chips || 0;
+            const inputChips = parseInt(chipsInput.value) || 0;
+            const remaining = totalChips - inputChips;
+            document.getElementById('remaining-chips').textContent = remaining >= 0 ? remaining : 0;
+            
+            // 更新输入框的最大值
+            chipsInput.max = totalChips;
+        }
+        
+        // 更新总筹码显示
+        function updateTotalChips() {
+            const totalChips = user.chips || 0;
+            document.getElementById('total-chips').textContent = totalChips;
+            updateRemainingChips();
+        }
+
+        document.getElementById('sit-down-btn').addEventListener('click', () => {
+            const seatSelect = document.getElementById('seat-select');
+            const chipsInput = document.getElementById('chips-input');
+            
+            console.log('Seat select value:', seatSelect.value);
+            console.log('Chips input value:', chipsInput.value);
+            
+            const seatNumber = parseInt(seatSelect.value);
+            const chips = parseInt(chipsInput.value);
+            
+            console.log('Parsed seatNumber:', seatNumber);
+            console.log('Parsed chips:', chips);
+            
+            if (seatNumber && chips) {
+                console.log('Sending sit_down event:', { seatNumber, chips });
+                socket.send(JSON.stringify({
+                    event: 'sit_down',
+                    data: { seatNumber, chips, userId: user.id } // 明确添加userId
+                }));
+            } else {
+                console.error('Invalid seatNumber or chips:', { seatNumber, chips });
+            }
+        });
+
+        document.getElementById('leave-seat-btn').addEventListener('click', () => {
+            socket.send(JSON.stringify({
+                event: 'leave_seat',
+                data: { userId: user.id }
+            }));
+        });
+
+        document.getElementById('switch-seat-btn').addEventListener('click', () => {
+            const switchSeatSelect = document.getElementById('switch-seat-select');
+            const newSeatNumber = parseInt(switchSeatSelect.value);
+            
+            // 检查游戏是否已经开始
+            if (gameState && gameState.gamePhase !== 'waiting') {
+                alert('游戏已经开始，无法切换座位');
+                return;
+            }
+            
+            if (newSeatNumber) {
+                socket.send(JSON.stringify({
+                    event: 'switch_seat',
+                    data: { userId: user.id, newSeatNumber }
+                }));
+            }
+        });
+
+        document.getElementById('stand-up-btn').addEventListener('click', () => {
+            // 检查游戏是否已经开始
+            if (gameState && gameState.gamePhase !== 'waiting') {
+                // 游戏已经开始，自动弃牌并请求离开座位
+                socket.send(JSON.stringify({
+                    event: 'action',
+                    data: { userId: user.id, action: 'fold' }
+                }));
+                
+                // 请求在下一轮游戏开始前离开座位
+                socket.send(JSON.stringify({
+                    event: 'request_leave_seat',
+                    data: { userId: user.id }
+                }));
+                
+                alert('游戏已经开始，已自动弃牌，将在下一轮游戏开始前离开座位');
+            } else {
+                // 游戏未开始，直接离开座位
+                socket.send(JSON.stringify({
+                    event: 'leave_seat',
+                    data: { userId: user.id }
+                }));
+            }
+        });
+
+        document.getElementById('fold-btn').addEventListener('click', () => {
+            socket.send(JSON.stringify({
+                event: 'action',
+                data: { userId: user.id, action: 'fold' }
+            }));
+            disableActions();
+        });
+
+        document.getElementById('check-btn').addEventListener('click', () => {
+            socket.send(JSON.stringify({
+                event: 'action',
+                data: { userId: user.id, action: 'check' }
+            }));
+            disableActions();
+        });
+
+        document.getElementById('call-btn').addEventListener('click', () => {
+            socket.send(JSON.stringify({
+                event: 'action',
+                data: { userId: user.id, action: 'call' }
+            }));
+            disableActions();
+        });
+
+        document.getElementById('bet-btn').addEventListener('click', () => {
+            const amount = parseInt(document.getElementById('raise-input').value);
+            socket.send(JSON.stringify({
+                event: 'action',
+                data: { userId: user.id, action: 'bet', amount }
+            }));
+            disableActions();
+        });
+
+        document.getElementById('raise-btn').addEventListener('click', () => {
+            const amount = parseInt(document.getElementById('raise-input').value);
+            socket.send(JSON.stringify({
+                event: 'action',
+                data: { userId: user.id, action: 'raise', amount }
+            }));
+            disableActions();
+        });
+
+        document.getElementById('allin-btn').addEventListener('click', () => {
+            socket.send(JSON.stringify({
+                event: 'action',
+                data: { userId: user.id, action: 'allin' }
+            }));
+            disableActions();
+        });
+
+        // 初始化
+        updateHeader();
+        updateSeatGrid();
+        updateSitDownPanel();
+    </script>
+</body>
+</html>

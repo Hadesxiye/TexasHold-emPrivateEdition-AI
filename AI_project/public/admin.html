@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Project - 管理</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            background-color: #1a1a1a;
+            color: #00ff00;
+            margin: 0;
+            padding: 20px;
+        }
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            background-color: #0d0d0d;
+            padding: 15px;
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logout-btn {
+            background-color: #ff0000;
+            color: #ffffff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+        }
+        .logout-btn:hover {
+            background-color: #cc0000;
+        }
+        .admin-section {
+            background-color: #0d0d0d;
+            padding: 15px;
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .admin-section h2 {
+            margin-top: 0;
+            text-align: center;
+            text-transform: uppercase;
+        }
+        .user-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .user-item {
+            background-color: #1a1a1a;
+            padding: 10px;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+        }
+        .table-container {
+            overflow-x: auto;
+            margin-top: 15px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #00ff00;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #1a1a1a;
+            font-weight: bold;
+        }
+        .game-state-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .info-item {
+            background-color: #1a1a1a;
+            padding: 15px;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .info-label {
+            font-size: 14px;
+            color: #cccccc;
+            margin-bottom: 5px;
+        }
+        .info-value {
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .refresh-btn {
+            background-color: #00ff00;
+            color: #0d0d0d;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+        .refresh-btn:hover {
+            background-color: #00cc00;
+        }
+        
+        .action-btn {
+            background-color: #00ff00;
+            color: #0d0d0d;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+        }
+        
+        .action-btn:hover {
+            background-color: #00cc00;
+        }
+        
+        .settings-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .setting-item {
+            background-color: #1a1a1a;
+            padding: 15px;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .setting-item label {
+            flex: 1;
+        }
+        
+        .setting-item input {
+            width: 80px;
+            padding: 5px;
+            background-color: #0d0d0d;
+            color: #00ff00;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <h1>AI-Project管理后台</h1>
+            <button class="logout-btn" id="logout-btn">退出</button>
+        </div>
+
+        <!-- Online Users Component -->
+        <div class="admin-section">
+            <h2>在线用户 <span id="online-count" style="color: #00ff00; font-size: 14px;"></span></h2>
+            <div class="user-list" id="online-users-list">
+                <!-- 在线用户列表将通过JavaScript动态生成 -->
+            </div>
+        </div>
+
+        <!-- Game State Viewer Component -->
+        <div class="admin-section">
+            <h2>当前游戏状态</h2>
+            <div class="game-state-info" id="game-state-info">
+                <!-- 游戏状态信息将通过JavaScript动态生成 -->
+            </div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="action-btn" id="restart-game-btn">重启游戏</button>
+            </div>
+        </div>
+
+        <!-- Game Settings Component -->
+        <div class="admin-section">
+            <h2>游戏设置</h2>
+            <div class="settings-container" id="settings-container">
+                <div class="setting-item">
+                    <label>操作超时时间（秒）：</label>
+                    <input type="number" id="action-timeout" min="10" max="120" value="30">
+                    <button class="action-btn" onclick="saveSetting('action_timeout')">保存</button>
+                </div>
+                <div class="setting-item">
+                    <label>小盲注金额：</label>
+                    <input type="number" id="small-blind" min="1" max="100" value="10">
+                    <button class="action-btn" onclick="saveSetting('small_blind')">保存</button>
+                </div>
+                <div class="setting-item">
+                    <label>大盲注金额：</label>
+                    <input type="number" id="big-blind" min="2" max="200" value="20">
+                    <button class="action-btn" onclick="saveSetting('big_blind')">保存</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table Data Viewer Component -->
+        <div class="admin-section">
+            <h2>桌子数据</h2>
+            <button class="refresh-btn" id="refresh-table-btn">刷新数据</button>
+            <div class="table-container">
+                <table id="table-seats-table">
+                    <thead>
+                        <tr>
+                            <th>座位号</th>
+                            <th>用户ID</th>
+                            <th>筹码</th>
+                            <th>状态</th>
+                            <th>更新时间</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- 座位数据将通过JavaScript动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 获取用户信息
+        const user = JSON.parse(localStorage.getItem('user'));
+        if (!user || user.role !== 'admin') {
+            window.location.href = '/login.html';
+        }
+
+        // WebSocket连接
+        const wsUrl = `ws://${window.location.host}`;
+        const socket = new WebSocket(wsUrl);
+
+        let onlineUsers = [];
+        let gameState = null;
+        let tableData = null;
+
+        // Socket事件处理
+        socket.onopen = () => {
+            console.log('WebSocket connected');
+            // 发送管理员加入事件
+            socket.send(JSON.stringify({
+                event: 'admin_join',
+                data: { user }
+            }));
+            // 请求表数据
+            socket.send(JSON.stringify({ event: 'request_table_data' }));
+        };
+
+        socket.onmessage = (event) => {
+            const message = JSON.parse(event.data);
+            handleSocketMessage(message);
+        };
+
+        socket.onclose = () => {
+            console.log('WebSocket disconnected');
+            alert('连接已断开，请重新登录');
+            window.location.href = '/login.html';
+        };
+
+        // 处理Socket消息
+        function handleSocketMessage(message) {
+            switch (message.event) {
+                case 'online_users_update':
+                    onlineUsers = message.onlineUsers;
+                    updateOnlineUsersList();
+                    break;
+                case 'logout_success':
+                    // 服务器确认logout成功，可以跳转
+                    window.location.href = '/login.html';
+                    break;
+                case 'game_state_update':
+                    gameState = message.gameState;
+                    updateGameStateInfo();
+                    break;
+                case 'table_data':
+                    tableData = message.data;
+                    updateTableSeatsTable();
+                    break;
+                case 'restart_game_result':
+                    if (message.result.success) {
+                        alert('游戏重启成功');
+                        // 刷新数据
+                        socket.send(JSON.stringify({ event: 'request_table_data' }));
+                    } else {
+                        alert('游戏重启失败: ' + message.result.message);
+                    }
+                    break;
+                case 'game_settings_update':
+                    // 更新设置显示
+                    if (message.settings) {
+                        document.getElementById('action-timeout').value = message.settings.action_timeout || 30;
+                        document.getElementById('small-blind').value = message.settings.small_blind || 10;
+                        document.getElementById('big-blind').value = message.settings.big_blind || 20;
+                    }
+                    break;
+                case 'save_setting_result':
+                    if (message.success) {
+                        alert('设置保存成功');
+                    } else {
+                        alert('设置保存失败: ' + message.message);
+                    }
+                    break;
+            }
+        }
+
+        // 更新在线用户列表
+        function updateOnlineUsersList() {
+            const userList = document.getElementById('online-users-list');
+            const onlineCountSpan = document.getElementById('online-count');
+            
+            // 更新在线人数
+            if (onlineCountSpan) {
+                const playerNamesFormatted = onlineUsers.map(u => `[${u.username}]`).join(' ');
+                onlineCountSpan.innerHTML = `(${onlineUsers.length}) <span style="color: #ffffff;">${playerNamesFormatted}</span>`;
+            }
+            
+            userList.innerHTML = '';
+
+            if (onlineUsers.length === 0) {
+                userList.innerHTML = '<div style="grid-column: 1 / -1; text-align: center;">暂无在线用户</div>';
+                return;
+            }
+
+            for (const user of onlineUsers) {
+                const userItem = document.createElement('div');
+                userItem.className = 'user-item';
+                userItem.innerHTML = `
+                    <div><strong>ID:</strong> ${user.id}</div>
+                    <div><strong>用户名:</strong> ${user.username}</div>
+                    <div><strong>角色:</strong> ${user.role}</div>
+                    <div><strong>筹码:</strong> ${user.chips}</div>
+                    <div><strong>状态:</strong> ${user.status}</div>
+                `;
+                userList.appendChild(userItem);
+            }
+        }
+
+        // 更新游戏状态信息
+        function updateGameStateInfo() {
+            const gameStateInfo = document.getElementById('game-state-info');
+            gameStateInfo.innerHTML = '';
+
+            if (!gameState) {
+                gameStateInfo.innerHTML = '<div style="grid-column: 1 / -1; text-align: center;">暂无游戏进行</div>';
+                return;
+            }
+
+            const infoItems = [
+                { label: '游戏ID', value: gameState.currentGame ? gameState.currentGame.id : 'N/A' },
+                { label: '游戏阶段', value: gameState.gamePhase },
+                { label: '奖池', value: gameState.pot },
+                { label: '当前下注', value: gameState.currentBet },
+                { label: '庄家座位', value: gameState.dealerSeat },
+                { label: '当前玩家', value: gameState.currentPlayerIndex !== null ? gameState.currentPlayerIndex + 1 : 'N/A' },
+                { label: '玩家数量', value: gameState.playersInHand.length }
+            ];
+
+            for (const item of infoItems) {
+                const infoElement = document.createElement('div');
+                infoElement.className = 'info-item';
+                infoElement.innerHTML = `
+                    <div class="info-label">${item.label}</div>
+                    <div class="info-value">${item.value}</div>
+                `;
+                gameStateInfo.appendChild(infoElement);
+            }
+        }
+
+        // 更新桌子座位表
+        function updateTableSeatsTable() {
+            const tableBody = document.getElementById('table-seats-table').querySelector('tbody');
+            tableBody.innerHTML = '';
+
+            if (!tableData || !tableData.seats) {
+                tableBody.innerHTML = '<tr><td colspan="5" style="text-align: center;">暂无座位数据</td></tr>';
+                return;
+            }
+
+            for (const seat of tableData.seats) {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${seat.seat_number}</td>
+                    <td>${seat.user_id || '空'}</td>
+                    <td>${seat.current_chips}</td>
+                    <td>${seat.status}</td>
+                    <td>${new Date(seat.updated_at).toLocaleString()}</td>
+                `;
+                tableBody.appendChild(row);
+            }
+        }
+
+        // 事件监听器
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            socket.send(JSON.stringify({ event: 'logout', data: { userId: user.id } }));
+            localStorage.removeItem('user');
+            // 等待服务器确认logout_success后再跳转
+        });
+
+        document.getElementById('refresh-table-btn').addEventListener('click', () => {
+            socket.send(JSON.stringify({ event: 'request_table_data' }));
+        });
+
+        document.getElementById('restart-game-btn').addEventListener('click', () => {
+            if (confirm('确定要重启游戏吗？这将结束当前游戏并清除所有玩家座位。')) {
+                socket.send(JSON.stringify({ event: 'restart_game' }));
+            }
+        });
+
+        // 保存设置
+        function saveSetting(settingKey) {
+            let value;
+            switch (settingKey) {
+                case 'action_timeout':
+                    value = document.getElementById('action-timeout').value;
+                    break;
+                case 'small_blind':
+                    value = document.getElementById('small-blind').value;
+                    break;
+                case 'big_blind':
+                    value = document.getElementById('big-blind').value;
+                    break;
+            }
+            
+            socket.send(JSON.stringify({
+                event: 'save_game_setting',
+                data: { key: settingKey, value: value }
+            }));
+        }
+
+        // 初始化
+        updateOnlineUsersList();
+        updateGameStateInfo();
+        updateTableSeatsTable();
+        
+        // 请求游戏设置
+        socket.send(JSON.stringify({ event: 'request_game_settings' }));
+    </script>
+</body>
+</html>

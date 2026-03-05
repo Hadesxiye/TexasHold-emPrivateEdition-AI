@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Project - 登录</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            background-color: #1a1a1a;
+            color: #00ff00;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: #0d0d0d;
+            padding: 30px;
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            width: 400px;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            background-color: #1a1a1a;
+            color: #00ff00;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #00ff00;
+            color: #0d0d0d;
+            border: none;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+        button:hover {
+            background-color: #00cc00;
+        }
+        .error {
+            color: #ff0000;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .toggle-form {
+            text-align: center;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+        .toggle-form:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI-Project</h1>
+        <div id="login-form">
+            <div class="form-group">
+                <label for="login-username">用户名：</label>
+                <input type="text" id="login-username" placeholder="输入用户名">
+            </div>
+            <div class="form-group">
+                <label for="login-password">密码：</label>
+                <input type="password" id="login-password" placeholder="输入密码">
+            </div>
+            <button id="login-btn">登录</button>
+            <div class="toggle-form" onclick="toggleForm()">还没有账号？点击注册</div>
+        </div>
+        <div id="register-form" style="display: none;">
+            <div class="form-group">
+                <label for="register-username">用户名：</label>
+                <input type="text" id="register-username" placeholder="输入用户名">
+            </div>
+            <div class="form-group">
+                <label for="register-password">密码：</label>
+                <input type="password" id="register-password" placeholder="输入密码">
+            </div>
+            <button id="register-btn">注册</button>
+            <div class="toggle-form" onclick="toggleForm()">已有账号？点击登录</div>
+        </div>
+        <div id="error-message" class="error"></div>
+    </div>
+
+    <script>
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const errorMessage = document.getElementById('error-message');
+
+        function toggleForm() {
+            loginForm.style.display = loginForm.style.display === 'none' ? 'block' : 'none';
+            registerForm.style.display = registerForm.style.display === 'none' ? 'block' : 'none';
+            errorMessage.textContent = '';
+        }
+
+        // 注册功能
+        document.getElementById('register-btn').addEventListener('click', async () => {
+            const username = document.getElementById('register-username').value;
+            const password = document.getElementById('register-password').value;
+
+            if (!username || !password) {
+                errorMessage.textContent = '请填写所有字段';
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    errorMessage.textContent = '注册成功，请登录';
+                    toggleForm();
+                } else {
+                    errorMessage.textContent = result.message;
+                }
+            } catch (error) {
+                errorMessage.textContent = '注册失败，请重试';
+            }
+        });
+
+        // 登录功能
+        document.getElementById('login-btn').addEventListener('click', async () => {
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+
+            if (!username || !password) {
+                errorMessage.textContent = '请填写所有字段';
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // 保存用户信息到 localStorage
+                    localStorage.setItem('user', JSON.stringify(result.user));
+                    // 根据用户角色跳转到不同页面
+                    if (result.user.role === 'admin') {
+                        // 管理员跳转到管理页面
+                        window.location.href = '/admin.html';
+                    } else {
+                        // 普通玩家跳转到游戏页面
+                        window.location.href = '/game.html';
+                    }
+                } else {
+                    errorMessage.textContent = result.message;
+                }
+            } catch (error) {
+                errorMessage.textContent = '登录失败，请重试';
+            }
+        });
+    </script>
+</body>
+</html>
